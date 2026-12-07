@@ -1,0 +1,161 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Manage Course – {{ course.title }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <span class="badge {% if course.status == 'approved' %}bg-soft-green{% elif course.status == 'pending' %}bg-soft-amber{% else %}bg-danger bg-opacity-10 text-danger{% endif %} text-uppercase mb-1">
+      Status: {{ course.status }}
+    </span>
+    <h2 class="fw-bold mb-0">{{ course.title }}</h2>
+    {% if course.rejection_reason %}
+      <div class="small text-danger mt-1">Admin Feedback: {{ course.rejection_reason }}</div>
+    {% endif %}
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('teacher.edit_course', course_id=course.id) }}" class="btn btn-outline-primary btn-sm">Edit Info</a>
+    <a href="{{ url_for('main.course_detail', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">Public View</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Add Lesson + Existing Lessons -->
+  <div class="col-lg-6">
+    <div class="edu-card p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-play-circle text-primary me-2"></i>Add Lesson</h5>
+      <form method="post" action="{{ url_for('teacher.add_lesson', course_id=course.id) }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Lesson Title</label>
+          <input type="text" name="title" class="form-control" required>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Order</label>
+            <input type="number" name="order_index" value="{{ lessons|length + 1 }}" min="1" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Duration (mins)</label>
+            <input type="number" name="duration_minutes" value="15" min="1" class="form-control">
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Short Description</label>
+          <input type="text" name="description" class="form-control">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Lesson Notes / Content</label>
+          <textarea name="content" rows="3" class="form-control" required></textarea>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Video URL (optional)</label>
+          <input type="url" name="video_url" class="form-control" placeholder="https://...">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Or Upload Video File (MP4/WebM)</label>
+          <input type="file" name="video_file" class="form-control" accept=".mp4,.webm,.ogg">
+        </div>
+        <button type="submit" class="btn btn-edu btn-sm">Add Lesson</button>
+      </form>
+    </div>
+
+    <div class="edu-card p-4">
+      <h5 class="fw-bold mb-3">Existing Lessons ({{ lessons|length }})</h5>
+      {% for l in lessons %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <div>
+            <div class="fw-semibold small">{{ l.order_index }}. {{ l.title }}</div>
+            <div class="small text-muted">{{ l.duration_minutes }} mins</div>
+          </div>
+          <form method="post" action="{{ url_for('teacher.delete_lesson', lesson_id=l.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger btn-sm py-0"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No lessons yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Materials & Quizzes -->
+  <div class="col-lg-6">
+    <div class="edu-card p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-arrow-up text-primary me-2"></i>Upload Study Material</h5>
+      <form method="post" action="{{ url_for('teacher.upload_material', course_id=course.id) }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Material Title</label>
+          <input type="text" name="title" class="form-control" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Description</label>
+          <input type="text" name="description" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">File (PDF, TXT, MD, DOCX, PPTX)</label>
+          <input type="file" name="material_file" class="form-control" accept=".pdf,.txt,.md,.doc,.docx,.ppt,.pptx" required>
+        </div>
+        <button type="submit" class="btn btn-edu btn-sm">Upload Material</button>
+      </form>
+
+      <hr>
+      <h6 class="fw-bold">Uploaded Materials ({{ materials|length }})</h6>
+      {% for m in materials %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+          <span>{{ m.title }} <span class="text-muted">({{ m.file_type|upper }}, {{ m.file_size_kb }} KB)</span></span>
+          <form method="post" action="{{ url_for('teacher.delete_material', material_id=m.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger btn-sm py-0"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No materials uploaded.</p>
+      {% endfor %}
+    </div>
+
+    <div class="edu-card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-patch-check text-primary me-2"></i>Create Quiz / Exam</h5>
+      <form method="post" action="{{ url_for('teacher.create_quiz', course_id=course.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Quiz Title</label>
+          <input type="text" name="title" class="form-control" required>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <label class="form-label small fw-semibold">Type</label>
+            <select name="quiz_type" class="form-select form-select-sm">
+              <option value="quiz">Quiz</option>
+              <option value="exam">Exam</option>
+            </select>
+          </div>
+          <div class="col-4">
+            <label class="form-label small fw-semibold">Minutes</label>
+            <input type="number" name="time_limit_minutes" value="15" min="1" class="form-control form-control-sm">
+          </div>
+          <div class="col-4">
+            <label class="form-label small fw-semibold">Pass %</label>
+            <input type="number" name="passing_percentage" value="60" min="10" max="100" class="form-control form-control-sm">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-edu btn-sm">Create &amp; Add Questions</button>
+      </form>
+
+      <hr>
+      <h6 class="fw-bold">Course Quizzes ({{ quizzes|length }})</h6>
+      {% for q in quizzes %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+          <div>
+            <strong>{{ q.title }}</strong>
+            <div class="text-muted">{{ q.question_count }} MCQs &bull; {{ q.time_limit_minutes }}m</div>
+          </div>
+          <a href="{{ url_for('teacher.quiz_builder', quiz_id=q.id) }}" class="btn btn-outline-primary btn-sm">Questions</a>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No quizzes created yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
