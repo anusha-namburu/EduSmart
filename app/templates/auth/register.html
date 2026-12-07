@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Create Account – EduSmart{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="edu-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <h2 class="fw-bold">Join EduSmart</h2>
+          <p class="text-muted small">Create a Student or Teacher account and personalize your learning profile.</p>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Full Name</label>
+              <input type="text" name="full_name" class="form-control" placeholder="Jane Doe" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Role</label>
+              <select name="role" class="form-select">
+                <option value="student">Student</option>
+                <option value="teacher">Teacher / Instructor</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Email Address</label>
+              <input type="email" name="email" class="form-control" placeholder="jane@example.com" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Password</label>
+              <input type="password" name="password" class="form-control" placeholder="Min 8 chars, letters & numbers" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Confirm Password</label>
+              <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Learning Interests (for AI Recommendations)</label>
+              <input type="text" name="interests" class="form-control" placeholder="e.g., python, machine learning, web development, security">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Preferred Categories</label>
+              <div class="d-flex flex-wrap gap-2">
+                {% for cat in categories %}
+                  <div class="form-check form-check-inline border rounded-3 px-3 py-1">
+                    <input class="form-check-input" type="checkbox" name="preferred_categories" value="{{ cat.name }}" id="regCat{{ loop.index }}">
+                    <label class="form-check-label small" for="regCat{{ loop.index }}">{{ cat.name }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Learning Goal</label>
+              <input type="text" name="learning_goal" class="form-control" placeholder="e.g., Become a Full-Stack Python Engineer">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-edu w-100 py-2 mt-4">Create Account</button>
+        </form>
+
+        <div class="text-center mt-4 small">
+          Already registered? <a href="{{ url_for('auth.login') }}" class="fw-semibold text-decoration-none">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
