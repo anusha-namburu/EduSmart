@@ -1,0 +1,53 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My Courses – EduSmart{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">My Enrolled Courses</h2>
+    <p class="text-muted mb-0">Resume lessons, download materials, and unlock completion certificates.</p>
+  </div>
+  <a href="{{ url_for('main.courses') }}" class="btn btn-outline-primary">Browse More Courses</a>
+</div>
+
+{% if enrollments %}
+  <div class="row g-4">
+    {% for enr in enrollments %}
+      <div class="col-md-6 col-xl-4">
+        <div class="edu-card h-100 d-flex flex-column overflow-hidden">
+          <img src="{{ url_for('static', filename=enr.thumbnail_path) }}" alt="{{ enr.title }}" class="course-thumb">
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge badge-purple">{{ enr.category_name }}</span>
+              <span class="badge {% if enr.status == 'completed' %}bg-soft-green{% else %}bg-soft-blue{% endif %} text-capitalize">{{ enr.status }}</span>
+            </div>
+            <h5 class="fw-bold mb-1">{{ enr.title }}</h5>
+            <p class="small text-muted mb-3">Instructor: {{ enr.teacher_name }}</p>
+            <div class="mt-auto">
+              <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>{{ enr.completed_lessons }}/{{ enr.total_lessons }} lessons</span>
+                <span>{{ "%.0f"|format(enr.progress_percent) }}%</span>
+              </div>
+              <div class="progress mb-3" style="height:8px;">
+                <div class="progress-bar progress-bar-edu" style="width: {{ enr.progress_percent }}%;"></div>
+              </div>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('student.learn', course_id=enr.course_id) }}" class="btn btn-edu btn-sm flex-grow-1">Open Lessons</a>
+                {% if enr.status == 'completed' %}
+                  <a href="{{ url_for('student.download_certificate', course_id=enr.course_id) }}" class="btn btn-outline-success btn-sm" title="Download Certificate"><i class="bi bi-award-fill"></i></a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="edu-card p-5 text-center">
+    <h4 class="fw-bold">No Courses Enrolled Yet</h4>
+    <p class="text-muted">Browse our approved catalog to start learning today.</p>
+    <a href="{{ url_for('main.courses') }}" class="btn btn-edu px-4">Explore Courses</a>
+  </div>
+{% endif %}
+{% endblock %}
