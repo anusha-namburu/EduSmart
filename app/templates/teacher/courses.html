@@ -1,0 +1,35 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My Courses – Instructor{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Manage Courses</h2>
+    <p class="text-muted mb-0">Edit course details, add video lessons, upload PDFs, and configure quizzes.</p>
+  </div>
+  <a href="{{ url_for('teacher.create_course') }}" class="btn btn-edu">+ New Course</a>
+</div>
+
+<div class="row g-4">
+  {% for c in courses %}
+    <div class="col-md-6 col-xl-4">
+      <div class="edu-card h-100 d-flex flex-column overflow-hidden">
+        <img src="{{ url_for('static', filename=c.thumbnail_path) }}" alt="{{ c.title }}" class="course-thumb">
+        <div class="p-4 d-flex flex-column flex-grow-1">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge badge-purple">{{ c.category_name }}</span>
+            <span class="badge {% if c.status == 'approved' %}bg-soft-green{% elif c.status == 'pending' %}bg-soft-amber{% else %}bg-danger bg-opacity-10 text-danger{% endif %} text-capitalize">{{ c.status }}</span>
+          </div>
+          <h5 class="fw-bold">{{ c.title }}</h5>
+          <p class="small text-muted flex-grow-1">{{ c.short_description }}</p>
+          <div class="small text-muted mb-3">{{ c.lesson_count }} lessons &bull; {{ c.quiz_count }} quizzes &bull; {{ c.enrollment_count }} students</div>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('teacher.manage_course', course_id=c.id) }}" class="btn btn-edu btn-sm flex-grow-1">Manage Content</a>
+            <a href="{{ url_for('teacher.edit_course', course_id=c.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
