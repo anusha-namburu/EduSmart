@@ -1,0 +1,99 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Analytics &amp; Reports – Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h2 class="fw-bold mb-1">Platform Analytics &amp; Reports</h2>
+    <p class="text-muted mb-0">Live database metrics, pass/fail ratios, and downloadable PDF executive reports.</p>
+  </div>
+  <a href="{{ url_for('admin.download_report') }}" class="btn btn-edu">
+    <i class="bi bi-file-earmark-pdf-fill me-1"></i>Export PDF Report
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="small text-muted">Completed Enrollments</div>
+      <div class="fs-3 fw-bold text-success">{{ metrics.completed_enrollments }} / {{ metrics.total_enrollments }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="small text-muted">Submitted Quiz Attempts</div>
+      <div class="fs-3 fw-bold text-primary">{{ metrics.total_quiz_attempts }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="small text-muted">Average Quiz Score</div>
+      <div class="fs-3 fw-bold">{{ "%.1f"|format(metrics.avg_quiz_percentage) }}%</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="small text-muted">Certificates Issued</div>
+      <div class="fs-3 fw-bold text-primary">{{ metrics.total_certificates }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="edu-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Quiz Pass vs Needs Review</h5>
+      <canvas id="adminPassFailChart" height="220"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="edu-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Top Courses by Enrollment</h5>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Category</th>
+              <th>Enrollments</th>
+              <th>Avg Progress</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tc in metrics.top_courses %}
+              <tr>
+                <td class="fw-semibold">{{ tc.title }}</td>
+                <td class="small text-muted">{{ tc.category_name }}</td>
+                <td>{{ tc.enrollments }}</td>
+                <td>{{ "%.1f"|format(tc.avg_progress or 0) }}%</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const passed = {{ metrics.quiz_pass_fail.passed_cnt or 0 }};
+  const failed = {{ metrics.quiz_pass_fail.failed_cnt or 0 }};
+  const ctx = document.getElementById('adminPassFailChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Passed', 'Needs Review'],
+        datasets: [{
+          data: [passed, failed],
+          backgroundColor: ['#10b981', '#a78bfa']
+        }]
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Course Approvals – Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Course Governance &amp; Approvals</h2>
+    <p class="text-muted mb-0">Review instructor submissions before publishing to students.</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('admin.courses') }}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+    <a href="{{ url_for('admin.courses', status='pending') }}" class="btn btn-sm {% if status_filter == 'pending' %}btn-primary{% else %}btn-outline-primary{% endif %}">Pending</a>
+    <a href="{{ url_for('admin.courses', status='approved') }}" class="btn btn-sm {% if status_filter == 'approved' %}btn-primary{% else %}btn-outline-primary{% endif %}">Approved</a>
+    <a href="{{ url_for('admin.courses', status='rejected') }}" class="btn btn-sm {% if status_filter == 'rejected' %}btn-primary{% else %}btn-outline-primary{% endif %}">Rejected</a>
+  </div>
+</div>
+
+<div class="edu-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Course</th>
+          <th>Instructor</th>
+          <th>Category</th>
+          <th>Lessons</th>
+          <th>Enrollments</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+          <tr>
+            <td>
+              <a href="{{ url_for('main.course_detail', course_id=c.id) }}" class="fw-semibold text-decoration-none">{{ c.title }}</a>
+            </td>
+            <td class="small">{{ c.teacher_name }}</td>
+            <td class="small text-muted">{{ c.category_name }}</td>
+            <td>{{ c.lesson_count }}</td>
+            <td>{{ c.enrollment_count }}</td>
+            <td>
+              <span class="badge {% if c.status == 'approved' %}bg-soft-green{% elif c.status == 'pending' %}bg-soft-amber{% else %}bg-danger bg-opacity-10 text-danger{% endif %} text-capitalize">
+                {{ c.status }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                {% if c.status != 'approved' %}
+                  <form method="post" action="{{ url_for('admin.approve_course', course_id=c.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-success btn-sm">Approve</button>
+                  </form>
+                {% endif %}
+                {% if c.status != 'rejected' %}
+                  <form method="post" action="{{ url_for('admin.reject_course', course_id=c.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-outline-danger btn-sm">Reject</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
