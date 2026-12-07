@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sign In – EduSmart{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="edu-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <span class="brand-badge mb-2" style="width:48px;height:48px;"><i class="bi bi-mortarboard-fill fs-4"></i></span>
+          <h2 class="fw-bold">Welcome Back</h2>
+          <p class="text-muted small">Sign in to access your personalized EduSmart workspace.</p>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address</label>
+            <input type="email" name="email" value="{{ email or '' }}" class="form-control" placeholder="you@edusmart.edu" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn btn-edu w-100 py-2">Sign In</button>
+        </form>
+
+        <div class="text-center mt-4 small">
+          Don't have an account? <a href="{{ url_for('auth.register') }}" class="fw-semibold text-decoration-none">Register now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
