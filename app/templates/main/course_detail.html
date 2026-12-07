@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} – EduSmart{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+  <div class="row g-4">
+    <!-- Left Column -->
+    <div class="col-lg-8">
+      <div class="edu-card p-4 mb-4">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <span class="badge badge-purple">{{ course.category_name }}</span>
+          <span class="badge bg-soft-blue">{{ course.level }}</span>
+          {% if course.status != 'approved' %}
+            <span class="badge bg-warning text-dark text-uppercase">{{ course.status }}</span>
+          {% endif %}
+        </div>
+        <h1 class="fw-bold mb-2">{{ course.title }}</h1>
+        <p class="lead text-muted">{{ course.short_description }}</p>
+
+        <div class="d-flex flex-wrap gap-4 small text-muted mb-3">
+          <span><i class="bi bi-person-fill text-primary me-1"></i>Instructor: <strong>{{ course.teacher_name }}</strong></span>
+          <span><i class="bi bi-clock-fill text-primary me-1"></i>{{ course.duration_hours }} Hours</span>
+          <span><i class="bi bi-people-fill text-primary me-1"></i>{{ course.enrollment_count }} Students</span>
+          <span><i class="bi bi-star-fill text-warning me-1"></i>{{ "%.1f"|format(course.avg_rating) }} ({{ course.review_count }} reviews)</span>
+        </div>
+
+        <hr>
+        <h5 class="fw-bold">About This Course</h5>
+        <p class="mb-0" style="white-space: pre-line;">{{ course.description }}</p>
+      </div>
+
+      <!-- Curriculum -->
+      <div class="edu-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0">Course Curriculum</h4>
+          <span class="small text-muted">{{ lessons|length }} Lessons</span>
+        </div>
+        {% if lessons %}
+          <div class="list-group list-group-flush">
+            {% for lesson in lessons %}
+              <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-semibold">{{ loop.index }}. {{ lesson.title }}</div>
+                  <div class="small text-muted">{{ lesson.description }}</div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  {% if lesson.is_preview %}
+                    <span class="badge bg-soft-green">Preview</span>
+                  {% endif %}
+                  <span class="small text-muted">{{ lesson.duration_minutes }} min</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">Lessons are being prepared by the instructor.</p>
+        {% endif %}
+      </div>
+
+      <!-- Quizzes & Materials Summary -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-6">
+          <div class="edu-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-text text-primary me-2"></i>Study Materials</h5>
+            {% if materials %}
+              <ul class="list-unstyled mb-0">
+                {% for mat in materials %}
+                  <li class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+                    <span>{{ mat.title }}</span>
+                    <span class="badge bg-light text-dark border text-uppercase">{{ mat.file_type }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="small text-muted mb-0">No downloadable materials uploaded yet.</p>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="edu-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-patch-check text-primary me-2"></i>Quizzes &amp; Exams</h5>
+            {% if quizzes %}
+              <ul class="list-unstyled mb-0">
+                {% for q in quizzes %}
+                  <li class="py-2 border-bottom small d-flex justify-content-between">
+                    <span class="fw-semibold">{{ q.title }}</span>
+                    <span class="text-muted">{{ q.question_count }} MCQs &bull; {{ q.time_limit_minutes }}m</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="small text-muted mb-0">No published assessments yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews -->
+      <div class="edu-card p-4 mb-4">
+        <h4 class="fw-bold mb-3">Student Reviews</h4>
+        {% if current_user and current_user.role == 'student' and enrollment %}
+          <form method="post" action="{{ url_for('main.submit_review', course_id=course.id) }}" class="p-3 rounded-3 mb-4" style="background: var(--edu-surface-alt);">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-auto"><label class="form-label fw-semibold mb-0">Your Rating:</label></div>
+              <div class="col-auto">
+                <select name="rating" class="form-select form-select-sm">
+                  <option value="5">5 – Excellent</option>
+                  <option value="4">4 – Very Good</option>
+                  <option value="3">3 – Good</option>
+                  <option value="2">2 – Fair</option>
+                  <option value="1">1 – Needs Improvement</option>
+                </select>
+              </div>
+            </div>
+            <textarea name="comment" rows="2" class="form-control mb-2" placeholder="Share what you learned from this course..." required></textarea>
+            <button type="submit" class="btn btn-edu btn-sm">Submit Review</button>
+          </form>
+        {% endif %}
+
+        {% if reviews %}
+          {% for rev in reviews %}
+            <div class="py-3 border-bottom">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="avatar-circle" style="width:30px;height:30px;font-size:0.75rem;background:{{ rev.avatar_color }};">{{ rev.student_name[0]|upper }}</span>
+                  <strong>{{ rev.student_name }}</strong>
+                </div>
+                <span class="text-warning small">
+                  {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                </span>
+              </div>
+              <p class="small mb-0 text-muted">{{ rev.comment }}</p>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0">No reviews yet. Be the first enrolled student to review this course!</p>
+        {% endif %}
+      </div>
+
+      <!-- Discussion Forum -->
+      <div class="edu-card p-4" id="discussions">
+        <h4 class="fw-bold mb-3"><i class="bi bi-chat-square-text text-primary me-2"></i>Course Discussion Forum</h4>
+        {% if current_user and (enrollment or current_user.id == course.teacher_id or current_user.role == 'admin') %}
+          <form method="post" action="{{ url_for('discussion.post_message', course_id=course.id) }}" class="p-3 rounded-3 mb-4" style="background: var(--edu-surface-alt);">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="title" class="form-control mb-2" placeholder="Question or discussion topic..." required>
+            <textarea name="content" rows="2" class="form-control mb-2" placeholder="Ask a question or share an insight..." required></textarea>
+            <button type="submit" class="btn btn-edu btn-sm">Post Discussion</button>
+          </form>
+        {% else %}
+          <p class="small text-muted mb-3">Enroll in this course to start or reply to discussion threads.</p>
+        {% endif %}
+
+        {% if threads %}
+          {% for thread in threads %}
+            <div class="p-3 border rounded-3 mb-3">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h6 class="fw-bold mb-1">
+                    {{ thread.title }}
+                    {% if thread.is_resolved %}
+                      <span class="badge bg-soft-green ms-1">Resolved</span>
+                    {% endif %}
+                  </h6>
+                  <div class="small text-muted mb-2">
+                    {{ thread.author_name }} ({{ thread.author_role|title }}) &bull; {{ thread.created_at }}
+                  </div>
+                </div>
+                <div class="d-flex gap-1">
+                  {% if current_user and (current_user.id == course.teacher_id or current_user.role == 'admin') and not thread.is_resolved %}
+                    <form method="post" action="{{ url_for('discussion.mark_resolved', discussion_id=thread.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-outline-success btn-sm py-0">Resolve</button>
+                    </form>
+                  {% endif %}
+                  {% if current_user %}
+                    <form method="post" action="{{ url_for('discussion.flag_discussion', discussion_id=thread.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-outline-secondary btn-sm py-0" title="Flag inappropriate content"><i class="bi bi-flag"></i></button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+              <p class="mb-2 small">{{ thread.content }}</p>
+
+              {% for rep in replies_by_parent.get(thread.id, []) %}
+                <div class="ms-4 p-2 rounded-3 mb-2 border-start border-3 border-primary" style="background: var(--edu-surface-alt);">
+                  <div class="small fw-semibold">
+                    {{ rep.author_name }}
+                    {% if rep.author_role == 'teacher' %}<span class="badge badge-purple ms-1">Instructor</span>{% endif %}
+                  </div>
+                  <div class="small">{{ rep.content }}</div>
+                </div>
+              {% endfor %}
+
+              {% if current_user and (enrollment or current_user.id == course.teacher_id or current_user.role == 'admin') %}
+                <form method="post" action="{{ url_for('discussion.post_message', course_id=course.id) }}" class="mt-2 d-flex gap-2">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="parent_id" value="{{ thread.id }}">
+                  <input type="text" name="content" class="form-control form-control-sm" placeholder="Write a reply..." required>
+                  <button type="submit" class="btn btn-outline-primary btn-sm">Reply</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0">No discussions started yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Sidebar Card -->
+    <div class="col-lg-4">
+      <div class="edu-card overflow-hidden sticky-top" style="top: 85px;">
+        <img src="{{ url_for('static', filename=course.thumbnail_path) }}" alt="{{ course.title }}" class="course-thumb">
+        <div class="p-4">
+          {% if current_user and current_user.role == 'student' %}
+            {% if enrollment %}
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small fw-semibold mb-1">
+                  <span>Your Progress</span>
+                  <span>{{ "%.0f"|format(enrollment.progress_percent) }}%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar progress-bar-edu" style="width: {{ enrollment.progress_percent }}%;"></div>
+                </div>
+              </div>
+              <a href="{{ url_for('student.learn', course_id=course.id) }}" class="btn btn-edu w-100 py-2 mb-2">
+                <i class="bi bi-play-circle-fill me-1"></i> Go to Course Workspace
+              </a>
+            {% elif course.status == 'approved' %}
+              <form method="post" action="{{ url_for('student.enroll', course_id=course.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-edu w-100 py-2 mb-2">
+                  <i class="bi bi-plus-circle-fill me-1"></i> Enroll in Course
+                </button>
+              </form>
+            {% endif %}
+          {% elif not current_user %}
+            <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-edu w-100 py-2 mb-2">Sign In to Enroll</a>
+          {% elif current_user.id == course.teacher_id %}
+            <a href="{{ url_for('teacher.manage_course', course_id=course.id) }}" class="btn btn-edu w-100 py-2 mb-2">Manage Course Content</a>
+          {% endif %}
+
+          <ul class="list-unstyled small text-muted mt-3 mb-0">
+            <li class="mb-2"><i class="bi bi-collection-play text-primary me-2"></i>{{ lessons|length }} interactive lessons</li>
+            <li class="mb-2"><i class="bi bi-file-earmark-arrow-down text-primary me-2"></i>{{ materials|length }} downloadable study guides</li>
+            <li class="mb-2"><i class="bi bi-patch-check text-primary me-2"></i>{{ quizzes|length }} timed quizzes &amp; exams</li>
+            <li><i class="bi bi-award text-primary me-2"></i>ReportLab PDF completion certificate</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
