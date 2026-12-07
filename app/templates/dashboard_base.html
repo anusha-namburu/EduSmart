@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+<div class="dashboard-shell">
+  <aside class="dashboard-sidebar">
+    <div class="px-2 mb-3">
+      <div class="small text-uppercase text-muted fw-bold">{{ current_user.role }} Workspace</div>
+    </div>
+
+    {% if current_user.role == 'student' %}
+      <a class="sidebar-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" href="{{ url_for('student.dashboard') }}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'student.my_courses' %}active{% endif %}" href="{{ url_for('student.my_courses') }}">
+        <i class="bi bi-journal-bookmark-fill"></i> My Courses
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'main.courses' %}active{% endif %}" href="{{ url_for('main.courses') }}">
+        <i class="bi bi-compass-fill"></i> Browse Catalog
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'quiz.history' %}active{% endif %}" href="{{ url_for('quiz.history') }}">
+        <i class="bi bi-patch-check-fill"></i> Quiz History
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'student.certificates' %}active{% endif %}" href="{{ url_for('student.certificates') }}">
+        <i class="bi bi-award-fill"></i> Certificates
+      </a>
+    {% elif current_user.role == 'teacher' %}
+      <a class="sidebar-link {% if request.endpoint == 'teacher.dashboard' %}active{% endif %}" href="{{ url_for('teacher.dashboard') }}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'teacher.courses' %}active{% endif %}" href="{{ url_for('teacher.courses') }}">
+        <i class="bi bi-collection-play-fill"></i> My Courses
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'teacher.create_course' %}active{% endif %}" href="{{ url_for('teacher.create_course') }}">
+        <i class="bi bi-plus-circle-fill"></i> Create Course
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'teacher.students' %}active{% endif %}" href="{{ url_for('teacher.students') }}">
+        <i class="bi bi-people-fill"></i> Enrolled Students
+      </a>
+    {% elif current_user.role == 'admin' %}
+      <a class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+        <i class="bi bi-speedometer2"></i> Admin Overview
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'admin.users' %}active{% endif %}" href="{{ url_for('admin.users') }}">
+        <i class="bi bi-people-fill"></i> Manage Users
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'admin.courses' %}active{% endif %}" href="{{ url_for('admin.courses') }}">
+        <i class="bi bi-check2-square"></i> Course Approvals
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'admin.categories' %}active{% endif %}" href="{{ url_for('admin.categories') }}">
+        <i class="bi bi-tags-fill"></i> Categories
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'admin.enrollments' %}active{% endif %}" href="{{ url_for('admin.enrollments') }}">
+        <i class="bi bi-card-checklist"></i> Enrollments
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'admin.moderation' %}active{% endif %}" href="{{ url_for('admin.moderation') }}">
+        <i class="bi bi-shield-exclamation"></i> Moderation
+      </a>
+      <a class="sidebar-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}" href="{{ url_for('admin.analytics') }}">
+        <i class="bi bi-bar-chart-line-fill"></i> Analytics &amp; Reports
+      </a>
+    {% endif %}
+
+    <hr class="my-3">
+    <a class="sidebar-link {% if request.endpoint == 'notification.index' %}active{% endif %}" href="{{ url_for('notification.index') }}">
+      <i class="bi bi-bell-fill"></i> Notifications
+      {% if unread_notifications > 0 %}
+        <span class="badge bg-danger ms-auto">{{ unread_notifications }}</span>
+      {% endif %}
+    </a>
+    <a class="sidebar-link {% if request.endpoint == 'auth.profile' %}active{% endif %}" href="{{ url_for('auth.profile') }}">
+      <i class="bi bi-person-gear"></i> Profile &amp; Settings
+    </a>
+  </aside>
+
+  <main class="dashboard-content">
+    <!-- Mobile quick nav -->
+    <div class="d-lg-none mb-3">
+      <div class="d-flex flex-wrap gap-2">
+        {% if current_user.role == 'student' %}
+          <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-outline-primary">Dashboard</a>
+          <a href="{{ url_for('student.my_courses') }}" class="btn btn-sm btn-outline-primary">My Courses</a>
+          <a href="{{ url_for('quiz.history') }}" class="btn btn-sm btn-outline-primary">Quizzes</a>
+          <a href="{{ url_for('student.certificates') }}" class="btn btn-sm btn-outline-primary">Certificates</a>
+        {% elif current_user.role == 'teacher' %}
+          <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-sm btn-outline-primary">Dashboard</a>
+          <a href="{{ url_for('teacher.courses') }}" class="btn btn-sm btn-outline-primary">Courses</a>
+          <a href="{{ url_for('teacher.create_course') }}" class="btn btn-sm btn-edu">+ Course</a>
+          <a href="{{ url_for('teacher.students') }}" class="btn btn-sm btn-outline-primary">Students</a>
+        {% elif current_user.role == 'admin' %}
+          <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-outline-primary">Overview</a>
+          <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline-primary">Users</a>
+          <a href="{{ url_for('admin.courses') }}" class="btn btn-sm btn-outline-primary">Courses</a>
+          <a href="{{ url_for('admin.analytics') }}" class="btn btn-sm btn-outline-primary">Analytics</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% block dashboard_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
