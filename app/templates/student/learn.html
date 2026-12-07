@@ -1,0 +1,156 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ course.title }} – Learning Workspace{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <span class="badge badge-purple mb-1">{{ course.category_name }}</span>
+    <h3 class="fw-bold mb-0">{{ course.title }}</h3>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <div style="min-width:170px;">
+      <div class="d-flex justify-content-between small fw-semibold mb-1">
+        <span>Course Progress</span>
+        <span id="courseProgressText">{{ "%.0f"|format(enrollment.progress_percent) }}%</span>
+      </div>
+      <div class="progress" style="height:8px;">
+        <div id="courseProgressBar" class="progress-bar progress-bar-edu" style="width: {{ enrollment.progress_percent }}%;"></div>
+      </div>
+    </div>
+    <a href="{{ url_for('main.course_detail', course_id=course.id) }}#discussions" class="btn btn-outline-primary btn-sm">Discussions</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Lesson Player & Content -->
+  <div class="col-lg-8">
+    <div class="edu-card p-4 mb-4">
+      {% if active_lesson %}
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h4 class="fw-bold mb-1">{{ active_lesson.title }}</h4>
+            <p class="small text-muted mb-0"><i class="bi bi-clock me-1"></i>{{ active_lesson.duration_minutes }} minutes &bull; {{ active_lesson.description }}</p>
+          </div>
+          <form method="post" action="{{ url_for('student.toggle_progress', lesson_id=active_lesson.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if active_lesson.id in completed_lesson_ids %}
+              <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-circle-fill me-1"></i>Completed</button>
+            {% else %}
+              <button type="submit" class="btn btn-edu btn-sm"><i class="bi bi-check2-circle me-1"></i>Mark Complete</button>
+            {% endif %}
+          </form>
+        </div>
+
+        {% if active_lesson.video_url %}
+          <div class="ratio ratio-16x9 mb-4 rounded-4 overflow-hidden bg-dark">
+            {% if active_lesson.video_type == 'local' %}
+              <video controls class="w-100 h-100">
+                <source src="{{ url_for('static', filename=active_lesson.video_url) }}">
+                Your browser does not support HTML5 video playback.
+              </video>
+            {% elif 'youtube.com' in active_lesson.video_url or 'youtu.be' in active_lesson.video_url %}
+              <iframe src="{{ active_lesson.video_url }}" allowfullscreen></iframe>
+            {% else %}
+              <video controls class="w-100 h-100">
+                <source src="{{ active_lesson.video_url }}">
+              </video>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="p-4 rounded-4 mb-4 text-center" style="background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(124,58,237,0.15));">
+            <i class="bi bi-play-btn-fill text-primary fs-1"></i>
+            <div class="fw-bold mt-2">Interactive Lesson Reading &amp; Guided Study</div>
+            <div class="small text-muted">Review the structured lesson notes below and download the attached PDF guide.</div>
+          </div>
+        {% endif %}
+
+        <h6 class="fw-bold">Lesson Notes</h6>
+        <div class="p-3 rounded-3" style="background: var(--edu-surface-alt); white-space: pre-line;">{{ active_lesson.content }}</div>
+      {% else %}
+        <p class="text-muted mb-0">No lessons have been added to this course yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Quizzes & Study Materials -->
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="edu-card p-4 h-100">
+          <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-arrow-down text-primary me-2"></i>Study Materials</h5>
+          {% if materials %}
+            {% for mat in materials %}
+              <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <div>
+                  <div class="fw-semibold small">{{ mat.title }}</div>
+                  <div class="small text-muted text-uppercase">{{ mat.file_type }} &bull; {{ mat.file_size_kb }} KB</div>
+                </div>
+                <a href="{{ url_for('student.download_material', material_id=mat.id) }}" class="btn btn-outline-primary btn-sm">Download</a>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="small text-muted mb-0">No materials uploaded yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="edu-card p-4 h-100">
+          <h5 class="fw-bold mb-3"><i class="bi bi-patch-check-fill text-primary me-2"></i>Quizzes &amp; Exams</h5>
+          {% if quizzes %}
+            {% for q in quizzes %}
+              <div class="p-3 border rounded-3 mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold small">{{ q.title }}</span>
+                  <span class="badge badge-purple text-uppercase">{{ q.quiz_type }}</span>
+                </div>
+                <div class="small text-muted mb-2">
+                  {{ q.question_count }} questions &bull; {{ q.time_limit_minutes }} mins &bull; Attempts: {{ q.attempts_used }}/{{ q.max_attempts }}
+                  {% if q.best_score is not none %} &bull; Best: <strong>{{ "%.0f"|format(q.best_score) }}%</strong>{% endif %}
+                </div>
+                {% if q.question_count > 0 and q.attempts_used < q.max_attempts %}
+                  <a href="{{ url_for('quiz.take_quiz', quiz_id=q.id) }}" class="btn btn-edu btn-sm">Start Assessment</a>
+                {% elif q.attempts_used >= q.max_attempts %}
+                  <span class="small text-muted">Max attempts reached</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="small text-muted mb-0">No quizzes published yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lesson List Sidebar -->
+  <div class="col-lg-4">
+    <div class="edu-card p-3">
+      <h6 class="fw-bold px-2 pt-2 pb-2 mb-2 border-bottom">Course Lessons</h6>
+      <div class="list-group list-group-flush">
+        {% for lesson in lessons %}
+          <a href="{{ url_for('student.learn', course_id=course.id, lesson_id=lesson.id) }}"
+             class="list-group-item list-group-item-action rounded-3 mb-1 border-0 {% if active_lesson and active_lesson.id == lesson.id %}bg-soft-blue fw-semibold{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small">
+                {% if lesson.id in completed_lesson_ids %}
+                  <i class="bi bi-check-circle-fill text-success me-1"></i>
+                {% else %}
+                  <i class="bi bi-circle text-muted me-1"></i>
+                {% endif %}
+                {{ loop.index }}. {{ lesson.title }}
+              </span>
+              <span class="small text-muted">{{ lesson.duration_minutes }}m</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+      {% if enrollment.progress_percent >= 100 %}
+        <div class="p-2 mt-2 border-top">
+          <a href="{{ url_for('student.download_certificate', course_id=course.id) }}" class="btn btn-success w-100 btn-sm">
+            <i class="bi bi-award-fill me-1"></i>Download PDF Certificate
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
