@@ -1,0 +1,32 @@
+# Python & Virtual Environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+
+# SQLite Database & Instance
+instance/
+*.db
+*.sqlite3
+
+# User Uploaded Files
+app/static/uploads/thumbnails/*
+!app/static/uploads/thumbnails/.gitkeep
+app/static/uploads/materials/*
+!app/static/uploads/materials/.gitkeep
+app/static/uploads/videos/*
+!app/static/uploads/videos/.gitkeep
+app/static/uploads/certificates/*
+!app/static/uploads/certificates/.gitkeep
+
+# Testing & IDE
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
