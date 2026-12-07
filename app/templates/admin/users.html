@@ -1,0 +1,61 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Manage Users – Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">User Account Management</h2>
+    <p class="text-muted mb-0">View and manage student, teacher, and administrator accounts.</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('admin.users') }}" class="btn btn-sm {% if not role_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+    <a href="{{ url_for('admin.users', role='student') }}" class="btn btn-sm {% if role_filter == 'student' %}btn-primary{% else %}btn-outline-primary{% endif %}">Students</a>
+    <a href="{{ url_for('admin.users', role='teacher') }}" class="btn btn-sm {% if role_filter == 'teacher' %}btn-primary{% else %}btn-outline-primary{% endif %}">Teachers</a>
+    <a href="{{ url_for('admin.users', role='admin') }}" class="btn btn-sm {% if role_filter == 'admin' %}btn-primary{% else %}btn-outline-primary{% endif %}">Admins</a>
+  </div>
+</div>
+
+<div class="edu-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td class="fw-semibold">{{ u.full_name }}</td>
+            <td class="small text-muted">{{ u.email }}</td>
+            <td><span class="badge badge-purple text-capitalize">{{ u.role }}</span></td>
+            <td>
+              {% if u.is_active %}
+                <span class="badge bg-soft-green">Active</span>
+              {% else %}
+                <span class="badge bg-danger bg-opacity-10 text-danger">Deactivated</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ u.created_at }}</td>
+            <td class="text-end">
+              {% if u.id != current_user.id %}
+                <form method="post" action="{{ url_for('admin.toggle_user_active', user_id=u.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                    {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

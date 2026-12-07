@@ -1,0 +1,138 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Admin Dashboard – EduSmart{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h2 class="fw-bold mb-1">Administrator Dashboard</h2>
+    <p class="text-muted mb-0">Platform governance, course approvals, user oversight, and real-time analytics.</p>
+  </div>
+  <a href="{{ url_for('admin.download_report') }}" class="btn btn-edu px-3">
+    <i class="bi bi-file-earmark-pdf-fill me-1"></i>Download PDF Report
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-2">
+    <div class="stat-card">
+      <div class="small text-muted">Students</div>
+      <div class="fs-3 fw-bold text-primary">{{ stats.students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="stat-card">
+      <div class="small text-muted">Teachers</div>
+      <div class="fs-3 fw-bold text-primary">{{ stats.teachers }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="stat-card">
+      <div class="small text-muted">Total Courses</div>
+      <div class="fs-3 fw-bold">{{ stats.courses }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="stat-card">
+      <div class="small text-muted">Pending Approval</div>
+      <div class="fs-3 fw-bold text-warning">{{ stats.pending_courses }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="stat-card">
+      <div class="small text-muted">Enrollments</div>
+      <div class="fs-3 fw-bold text-success">{{ stats.enrollments }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="stat-card">
+      <div class="small text-muted">Certificates</div>
+      <div class="fs-3 fw-bold">{{ stats.certificates }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="edu-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Enrollments &amp; Courses by Category</h5>
+      <canvas id="adminCatChart" height="170"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="edu-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Pending Course Reviews</h5>
+        <a href="{{ url_for('admin.courses', status='pending') }}" class="small text-decoration-none">View all</a>
+      </div>
+      {% if pending_courses %}
+        {% for c in pending_courses %}
+          <div class="p-3 border rounded-3 mb-2">
+            <div class="fw-bold small">{{ c.title }}</div>
+            <div class="small text-muted mb-2">{{ c.teacher_name }} &bull; {{ c.category_name }}</div>
+            <div class="d-flex gap-2">
+              <form method="post" action="{{ url_for('admin.approve_course', course_id=c.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-success btn-sm">Approve</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.reject_course', course_id=c.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-danger btn-sm">Reject</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="small text-muted mb-0">No courses awaiting review.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="edu-card p-4">
+  <h5 class="fw-bold mb-3">Recent Platform Activity</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for act in recent_activities %}
+          <tr>
+            <td class="small text-muted">{{ act.created_at }}</td>
+            <td class="small fw-semibold">{{ act.full_name or 'System' }} {% if act.role %}<span class="text-muted">({{ act.role }})</span>{% endif %}</td>
+            <td><span class="badge badge-purple">{{ act.action }}</span></td>
+            <td class="small">{{ act.details }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const data = {{ cat_chart|tojson }};
+  const ctx = document.getElementById('adminCatChart');
+  if (ctx && data.labels.length) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [
+          { label: 'Enrollments', data: data.enrollments, backgroundColor: '#2563eb', borderRadius: 6 },
+          { label: 'Approved Courses', data: data.courses, backgroundColor: '#8b5cf6', borderRadius: 6 }
+        ]
+      },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+  }
+})();
+</script>
+{% endblock %}

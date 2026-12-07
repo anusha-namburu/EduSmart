@@ -1,0 +1,62 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Content Moderation – Admin{% endblock %}
+
+{% block dashboard_content %}
+<h2 class="fw-bold mb-1">Discussions &amp; Reviews Moderation</h2>
+<p class="text-muted mb-4">Review flagged posts and hide or restore inappropriate discussions and reviews.</p>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="edu-card p-4">
+      <h5 class="fw-bold mb-3">Discussion Posts</h5>
+      {% for d in discussions %}
+        <div class="p-3 border rounded-3 mb-2 {% if d.is_flagged %}border-warning{% endif %}">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-semibold small">{{ d.title or 'Reply' }} &bull; <span class="text-muted">{{ d.course_title }}</span></div>
+              <div class="small text-muted">{{ d.author_name }} ({{ d.author_role }})</div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              {% if d.is_flagged %}<span class="badge bg-warning text-dark">Flagged</span>{% endif %}
+              <form method="post" action="{{ url_for('admin.toggle_discussion_visibility', discussion_id=d.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm {% if d.is_visible %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                  {% if d.is_visible %}Hide{% else %}Restore{% endif %}
+                </button>
+              </form>
+            </div>
+          </div>
+          <p class="small mb-0 mt-2">{{ d.content }}</p>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No discussion posts.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="edu-card p-4">
+      <h5 class="fw-bold mb-3">Course Reviews</h5>
+      {% for r in reviews %}
+        <div class="p-3 border rounded-3 mb-2">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-semibold small">{{ r.course_title }} &bull; {{ r.rating }}/5</div>
+              <div class="small text-muted">{{ r.student_name }}</div>
+            </div>
+            <form method="post" action="{{ url_for('admin.toggle_review_visibility', review_id=r.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm {% if r.is_visible %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                {% if r.is_visible %}Hide{% else %}Restore{% endif %}
+              </button>
+            </form>
+          </div>
+          <p class="small mb-0 mt-2">{{ r.comment }}</p>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No reviews.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
