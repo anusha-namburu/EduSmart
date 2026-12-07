@@ -1,0 +1,152 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ quiz.title }} – EduSmart Assessment{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <span class="badge badge-purple text-uppercase mb-1">{{ quiz.quiz_type }}</span>
+    <h3 class="fw-bold mb-0">{{ quiz.title }}</h3>
+    <div class="small text-muted">{{ quiz.course_title }} &bull; Passing score: {{ "%.0f"|format(quiz.passing_percentage) }}%</div>
+  </div>
+  <div class="edu-card px-4 py-2 d-flex align-items-center gap-2 border-primary">
+    <i class="bi bi-stopwatch-fill text-primary fs-5"></i>
+    <div>
+      <div class="small text-muted lh-1">Time Remaining</div>
+      <div id="quizTimer" class="fw-bold fs-5 text-primary">--:--</div>
+    </div>
+  </div>
+</div>
+
+<!-- Question Navigator Pills -->
+<div class="edu-card p-3 mb-4">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="small fw-semibold text-muted me-2">Questions:</span>
+    {% for q in questions %}
+      <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 q-nav-pill" data-q-index="{{ loop.index0 }}">
+        Q{{ loop.index }}
+      </button>
+    {% endfor %}
+  </div>
+</div>
+
+<form id="quizForm" method="post" action="{{ url_for('quiz.submit_quiz', attempt_id=attempt.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="time_taken_seconds" id="timeTakenInput" value="1">
+
+  {% for q in questions %}
+    {% set q_idx = loop.index0 %}
+    <div class="edu-card p-4 mb-4 quiz-question-slide {% if not loop.first %}d-none{% endif %}" data-slide-index="{{ q_idx }}">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="badge bg-soft-blue">Question {{ loop.index }} of {{ questions|length }}</span>
+        <span class="small text-muted fw-semibold">{{ q.marks }} Marks</span>
+      </div>
+      <h5 class="fw-bold mb-4">{{ q.question_text }}</h5>
+
+      <div class="d-grid gap-3">
+        {% for opt_key, opt_val in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+          <label class="quiz-option-card d-flex align-items-center gap-3">
+            <input class="form-check-input mt-0 quiz-radio" type="radio" name="question_{{ q.id }}" value="{{ opt_key }}" data-q-index="{{ q_idx }}">
+            <span><strong>{{ opt_key }}.</strong> {{ opt_val }}</span>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+        <button type="button" class="btn btn-outline-secondary btn-prev" {% if loop.first %}disabled{% endif %}>
+          <i class="bi bi-arrow-left me-1"></i>Previous
+        </button>
+
+        {% if not loop.last %}
+          <button type="button" class="btn btn-edu btn-next">
+            Next<i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        {% else %}
+          <button type="submit" class="btn btn-success px-4 fw-bold">
+            <i class="bi bi-check2-circle me-1"></i>Submit Examination
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="text-end">
+    <button type="submit" class="btn btn-outline-success btn-sm">Submit All Answers Now</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const slides = Array.from(document.querySelectorAll('.quiz-question-slide'));
+  const pills = Array.from(document.querySelectorAll('.q-nav-pill'));
+  let currentIndex = 0;
+
+  function showSlide(idx) {
+    slides.forEach((s, i) => s.classList.toggle('d-none', i !== idx));
+    pills.forEach((p, i) => {
+      p.classList.toggle('btn-primary', i === idx);
+      p.classList.toggle('btn-outline-primary', i !== idx);
+    });
+    currentIndex = idx;
+  }
+
+  document.querySelectorAll('.btn-next').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (currentIndex < slides.length - 1) showSlide(currentIndex + 1);
+    });
+  });
+
+  document.querySelectorAll('.btn-prev').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (currentIndex > 0) showSlide(currentIndex - 1);
+    });
+  });
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      showSlide(parseInt(pill.getAttribute('data-q-index'), 10));
+    });
+  });
+
+  document.querySelectorAll('.quiz-radio').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const qIdx = parseInt(radio.getAttribute('data-q-index'), 10);
+      pills[qIdx].classList.add('border-success');
+    });
+  });
+
+  showSlide(0);
+
+  // Countdown Timer
+  const totalSeconds = {{ quiz.time_limit_minutes }} * 60;
+  let remaining = totalSeconds;
+  let elapsed = 0;
+  const timerEl = document.getElementById('quizTimer');
+  const timeInput = document.getElementById('timeTakenInput');
+  const quizForm = document.getElementById('quizForm');
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  timerEl.textContent = formatTime(remaining);
+
+  const interval = setInterval(() => {
+    remaining -= 1;
+    elapsed += 1;
+    timeInput.value = String(elapsed);
+    timerEl.textContent = formatTime(Math.max(0, remaining));
+    if (remaining <= 60) {
+      timerEl.classList.remove('text-primary');
+      timerEl.classList.add('text-danger');
+    }
+    if (remaining <= 0) {
+      clearInterval(interval);
+      quizForm.submit();
+    }
+  }, 1000);
+})();
+</script>
+{% endblock %}

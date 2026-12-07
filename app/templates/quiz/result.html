@@ -1,0 +1,60 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Quiz Results – {{ attempt.quiz_title }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="edu-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="badge badge-purple text-uppercase mb-1">{{ attempt.quiz_type }}</span>
+      <h2 class="fw-bold mb-1">{{ attempt.quiz_title }}</h2>
+      <p class="text-muted mb-0">{{ attempt.course_title }} &bull; Submitted {{ attempt.submitted_at }}</p>
+    </div>
+    <div class="text-end">
+      <div class="display-6 fw-bold {% if attempt.passed %}text-success{% else %}text-danger{% endif %}">
+        {{ "%.1f"|format(attempt.percentage) }}%
+      </div>
+      <span class="badge {% if attempt.passed %}bg-success{% else %}bg-danger{% endif %}">
+        {% if attempt.passed %}PASSED{% else %}NEEDS REVIEW{% endif %} ({{ "%.0f"|format(attempt.score) }}/{{ "%.0f"|format(attempt.total_marks) }} marks)
+      </span>
+    </div>
+  </div>
+</div>
+
+<h4 class="fw-bold mb-3">Answer Review</h4>
+{% for ans in answers %}
+  <div class="edu-card p-4 mb-3 border-start border-4 {% if ans.is_correct %}border-success{% else %}border-danger{% endif %}">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <h6 class="fw-bold mb-0">{{ loop.index }}. {{ ans.question_text }}</h6>
+      {% if ans.is_correct %}
+        <span class="badge bg-soft-green"><i class="bi bi-check-lg me-1"></i>Correct (+{{ ans.marks_awarded|int }})</span>
+      {% else %}
+        <span class="badge bg-danger bg-opacity-10 text-danger"><i class="bi bi-x-lg me-1"></i>Incorrect (0/{{ ans.marks }})</span>
+      {% endif %}
+    </div>
+
+    <div class="row g-2 small mb-2">
+      {% for opt_key, opt_val in [('A', ans.option_a), ('B', ans.option_b), ('C', ans.option_c), ('D', ans.option_d)] %}
+        <div class="col-md-6">
+          <div class="p-2 rounded-3 border
+            {% if opt_key == ans.correct_option %}border-success bg-success bg-opacity-10 fw-semibold
+            {% elif opt_key == ans.selected_option and not ans.is_correct %}border-danger bg-danger bg-opacity-10
+            {% endif %}">
+            <strong>{{ opt_key }}.</strong> {{ opt_val }}
+            {% if opt_key == ans.correct_option %}<span class="badge bg-success ms-1">Correct</span>{% endif %}
+            {% if opt_key == ans.selected_option %}<span class="badge bg-primary ms-1">Your Choice</span>{% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if ans.explanation %}
+      <div class="small text-muted"><i class="bi bi-info-circle me-1"></i>{{ ans.explanation }}</div>
+    {% endif %}
+  </div>
+{% endfor %}
+
+<div class="d-flex gap-2 mt-4">
+  <a href="{{ url_for('student.learn', course_id=attempt.course_id) }}" class="btn btn-edu">Back to Course</a>
+  <a href="{{ url_for('quiz.history') }}" class="btn btn-outline-primary">View Quiz History</a>
+</div>
+{% endblock %}
