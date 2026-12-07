@@ -1,0 +1,81 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Quiz History &amp; Performance – EduSmart{% endblock %}
+
+{% block dashboard_content %}
+<h2 class="fw-bold mb-1">Quiz &amp; Examination History</h2>
+<p class="text-muted mb-4">Review all your submitted assessments and track score improvements over time.</p>
+
+{% if chart_data.labels %}
+  <div class="edu-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Performance Trend</h5>
+    <canvas id="quizHistoryChart" height="100"></canvas>
+  </div>
+{% endif %}
+
+<div class="edu-card p-4">
+  {% if attempts %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Assessment</th>
+            <th>Course</th>
+            <th>Type</th>
+            <th>Score</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for att in attempts %}
+            <tr>
+              <td class="fw-semibold">{{ att.quiz_title }}</td>
+              <td class="small text-muted">{{ att.course_title }}</td>
+              <td><span class="badge badge-purple text-uppercase">{{ att.quiz_type }}</span></td>
+              <td class="fw-bold">{{ "%.1f"|format(att.percentage) }}% ({{ "%.0f"|format(att.score) }}/{{ "%.0f"|format(att.total_marks) }})</td>
+              <td>
+                {% if att.passed %}
+                  <span class="badge bg-soft-green">Passed</span>
+                {% else %}
+                  <span class="badge bg-danger bg-opacity-10 text-danger">Needs Review</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ att.submitted_at }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('quiz.result', attempt_id=att.id) }}" class="btn btn-outline-primary btn-sm">Review</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">You have not completed any quizzes yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const data = {{ chart_data|tojson }};
+  const ctx = document.getElementById('quizHistoryChart');
+  if (ctx && data.labels.length) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [{
+          label: 'Score (%)',
+          data: data.percentages,
+          backgroundColor: 'rgba(124, 58, 237, 0.78)',
+          borderRadius: 8
+        }]
+      },
+      options: { scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+    });
+  }
+})();
+</script>
+{% endblock %}
