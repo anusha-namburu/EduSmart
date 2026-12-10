@@ -177,7 +177,7 @@
                   {% if current_user %}
                     <form method="post" action="{{ url_for('discussion.flag_discussion', discussion_id=thread.id) }}">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                      <button class="btn btn-outline-secondary btn-sm py-0" title="Flag inappropriate content"><i class="bi bi-flag"></i></button>
+                      <button class="btn btn-outline-secondary btn-sm py-0" title="Flag inappropriate content" aria-label="Flag inappropriate discussion post"><i class="bi bi-flag"></i></button>
                     </form>
                   {% endif %}
                 </div>
