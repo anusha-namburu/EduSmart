@@ -100,3 +100,14 @@ def test_student_enrollment_and_lesson_access(app, client):
     )
     assert disc_resp.status_code == 200
     assert "Question on list comprehensions" in disc_resp.get_data(as_text=True)
+
+def test_catalog_pagination_and_filters(client):
+    p1 = client.get("/courses?page=1")
+    p2 = client.get("/courses?page=2")
+    assert p1.status_code == 200
+    assert p2.status_code == 200
+    assert "9 Courses Found" in p1.get_data(as_text=True)
+
+    filtered = client.get("/courses?level=Advanced&sort=rating")
+    assert filtered.status_code == 200
+    assert "Machine Learning Systems" in filtered.get_data(as_text=True)
