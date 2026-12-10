@@ -53,8 +53,9 @@
   </div>
 {% endfor %}
 
-<div class="d-flex gap-2 mt-4">
+<div class="d-flex flex-wrap gap-2 mt-4">
   <a href="{{ url_for('student.learn', course_id=attempt.course_id) }}" class="btn btn-edu">Back to Course</a>
   <a href="{{ url_for('quiz.history') }}" class="btn btn-outline-primary">View Quiz History</a>
+  <button type="button" class="btn btn-outline-secondary ms-auto" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print Result</button>
 </div>
 {% endblock %}
