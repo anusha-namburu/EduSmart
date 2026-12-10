@@ -65,7 +65,7 @@
             <div class="p-4 d-flex flex-column flex-grow-1">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge badge-purple">{{ course.category_name }}</span>
-                <span class="badge bg-light text-dark border">{{ course.level }}</span>
+                <span class="badge {% if course.level == 'Beginner' %}bg-soft-green{% elif course.level == 'Intermediate' %}bg-soft-blue{% else %}bg-soft-amber{% endif %}">{{ course.level }}</span>
               </div>
               <h5 class="fw-bold mb-2">
                 <a href="{{ url_for('main.course_detail', course_id=course.id) }}" class="text-decoration-none text-body">{{ course.title }}</a>
