@@ -46,6 +46,16 @@
     </div>
   </form>
 
+  {% if filters.q or filters.category or filters.level %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small">
+      <span class="text-muted">Active filters:</span>
+      {% if filters.q %}<span class="badge bg-soft-blue">Query: {{ filters.q }}</span>{% endif %}
+      {% if filters.category %}<span class="badge badge-purple">Category: {{ filters.category }}</span>{% endif %}
+      {% if filters.level %}<span class="badge bg-soft-green">Level: {{ filters.level }}</span>{% endif %}
+      <a href="{{ url_for('main.courses') }}" class="text-decoration-none fw-semibold ms-2">Clear all</a>
+    </div>
+  {% endif %}
+
   {% if courses %}
     <div class="row g-4">
       {% for course in courses %}
