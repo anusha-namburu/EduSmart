@@ -288,3 +288,22 @@ def health_check():
     db = get_db()
     db.execute("SELECT 1").fetchone()
     return jsonify({"status": "ok", "database": "connected", "app": "EduSmart"}), 200
+
+@main_bp.route("/api/courses/search")
+def api_courses_search():
+    """Return matching approved courses as JSON."""
+    db = get_db()
+    q = (request.args.get("q") or "").strip().lower()
+    sql = (
+        "SELECT c.id, c.title, c.slug, c.level, c.duration_hours, cat.name AS category_name "
+        "FROM courses c JOIN categories cat ON cat.id = c.category_id "
+        "WHERE c.status = 'approved'"
+    )
+    params = []
+    if q:
+        sql += " AND (LOWER(c.title) LIKE ? OR LOWER(c.tags) LIKE ?)"
+        like = f"%{q}%"
+        params.extend([like, like])
+    sql += " ORDER BY c.is_featured DESC, c.id ASC LIMIT 12"
+    rows = [dict(r) for r in db.execute(sql, params).fetchall()]
+    return jsonify({"count": len(rows), "courses": rows})
