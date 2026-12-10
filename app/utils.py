@@ -137,3 +137,21 @@ def safe_int(value, default: int = 0) -> int:
         return int(value)
     except (TypeError, ValueError):
         return default
+
+def paginate_items(items: list, page: int = 1, per_page: int = 6) -> dict:
+    """Slice a sequence into a single page and return pagination metadata."""
+    total = len(items)
+    per_page = max(1, int(per_page))
+    total_pages = max(1, (total + per_page - 1) // per_page)
+    current = max(1, min(int(page or 1), total_pages))
+    start = (current - 1) * per_page
+    end = start + per_page
+    return {
+        "items": items[start:end],
+        "page": current,
+        "per_page": per_page,
+        "total": total,
+        "total_pages": total_pages,
+        "has_prev": current > 1,
+        "has_next": current < total_pages,
+    }
