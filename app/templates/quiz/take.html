@@ -20,7 +20,7 @@
 <!-- Question Navigator Pills -->
 <div class="edu-card p-3 mb-4">
   <div class="d-flex flex-wrap align-items-center gap-2">
-    <span class="small fw-semibold text-muted me-2">Questions:</span>
+    <span class="small fw-semibold text-muted me-2">Questions (<span id="answeredCount">0</span>/{{ questions|length }} answered):</span>
     {% for q in questions %}
       <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 q-nav-pill" data-q-index="{{ loop.index0 }}">
         Q{{ loop.index }}
@@ -109,11 +109,21 @@
     });
   });
 
+  const answeredCountEl = document.getElementById('answeredCount');
   document.querySelectorAll('.quiz-radio').forEach((radio) => {
     radio.addEventListener('change', () => {
       const qIdx = parseInt(radio.getAttribute('data-q-index'), 10);
       pills[qIdx].classList.add('border-success');
+      if (answeredCountEl) {
+        const distinct = new Set(Array.from(document.querySelectorAll('.quiz-radio:checked')).map((el) => el.name));
+        answeredCountEl.textContent = String(distinct.size);
+      }
     });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' && currentIndex < slides.length - 1) showSlide(currentIndex + 1);
+    if (e.key === 'ArrowLeft' && currentIndex > 0) showSlide(currentIndex - 1);
   });
 
   showSlide(0);
