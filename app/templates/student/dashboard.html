@@ -7,7 +7,10 @@
     <h2 class="fw-bold mb-1">Welcome back, {{ current_user.full_name.split(' ')[0] }}!</h2>
     <p class="text-muted mb-0">Track your progress, inspect AI course recommendations, and view quiz analytics.</p>
   </div>
-  <a href="{{ url_for('main.courses') }}" class="btn btn-edu px-3"><i class="bi bi-plus-lg me-1"></i>Explore Courses</a>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('student.certificates') }}" class="btn btn-outline-primary"><i class="bi bi-award me-1"></i>Certificates</a>
+    <a href="{{ url_for('main.courses') }}" class="btn btn-edu px-3"><i class="bi bi-plus-lg me-1"></i>Explore Courses</a>
+  </div>
 </div>
 
 <!-- Stats Row -->
