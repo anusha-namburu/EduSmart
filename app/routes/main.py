@@ -1,7 +1,7 @@
 from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, url_for
 from app.database import get_db
 from app.security import role_required
-from app.utils import log_activity
+from app.utils import log_activity, paginate_items, safe_int
 
 main_bp = Blueprint("main", __name__)
 
@@ -115,6 +115,8 @@ def courses():
         sql += " ORDER BY enrollment_count DESC, c.is_featured DESC"
 
     courses_list = db.execute(sql, params).fetchall()
+    page = max(1, safe_int(request.args.get("page"), 1))
+    pagination = paginate_items(courses_list, page=page, per_page=6)
     categories = db.execute("SELECT * FROM categories ORDER BY name").fetchall()
 
     enrolled_ids = set()
@@ -127,7 +129,8 @@ def courses():
 
     return render_template(
         "main/courses.html",
-        courses=courses_list,
+        courses=pagination["items"],
+        pagination=pagination,
         categories=categories,
         enrolled_ids=enrolled_ids,
         filters={"q": q, "category": category_slug, "level": level, "sort": sort},
