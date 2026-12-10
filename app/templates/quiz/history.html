@@ -51,7 +51,8 @@
       </table>
     </div>
   {% else %}
-    <p class="text-muted mb-0">You have not completed any quizzes yet.</p>
+    <p class="text-muted mb-2">You have not completed any quizzes yet.</p>
+    <a href="{{ url_for('student.my_courses') }}" class="btn btn-edu btn-sm">Go to My Courses</a>
   {% endif %}
 </div>
 {% endblock %}
