@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, url_for
 from app.database import get_db
 from app.security import role_required
 from app.utils import log_activity
@@ -278,3 +278,10 @@ def submit_review(course_id: int):
     db.commit()
     flash("Thank you! Your course review has been saved.", "success")
     return redirect(url_for("main.course_detail", course_id=course_id))
+
+@main_bp.route("/health")
+def health_check():
+    """Return service and SQLite connectivity health status."""
+    db = get_db()
+    db.execute("SELECT 1").fetchone()
+    return jsonify({"status": "ok", "database": "connected", "app": "EduSmart"}), 200
