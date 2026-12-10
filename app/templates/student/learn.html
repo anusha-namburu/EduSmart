@@ -125,7 +125,7 @@
   <div class="col-lg-4">
     <div class="edu-card p-3">
       <h6 class="fw-bold px-2 pt-2 pb-2 mb-2 border-bottom">Course Lessons</h6>
-      <div class="list-group list-group-flush">
+      <div class="list-group list-group-flush" role="navigation" aria-label="Course lessons">
         {% for lesson in lessons %}
           <a href="{{ url_for('student.learn', course_id=course.id, lesson_id=lesson.id) }}"
              class="list-group-item list-group-item-action rounded-3 mb-1 border-0 {% if active_lesson and active_lesson.id == lesson.id %}bg-soft-blue fw-semibold{% endif %}">
