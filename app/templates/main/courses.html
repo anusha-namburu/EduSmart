@@ -8,7 +8,7 @@
       <h1 class="fw-bold mb-1">Course Catalog</h1>
       <p class="text-muted mb-0">Discover approved courses across programming, AI, web engineering, and security.</p>
     </div>
-    <span class="badge badge-purple px-3 py-2">{{ courses|length }} Courses Found</span>
+    <span class="badge badge-purple px-3 py-2">{{ pagination.total }} Courses Found</span>
   </div>
 
   <!-- Search & Filter Bar -->
@@ -81,6 +81,24 @@
         </div>
       {% endfor %}
     </div>
+
+    {% if pagination.total_pages > 1 %}
+      <nav aria-label="Course catalog pagination" class="mt-4 d-flex justify-content-center">
+        <ul class="pagination">
+          <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('main.courses', q=filters.q, category=filters.category, level=filters.level, sort=filters.sort, page=pagination.page - 1) }}">Previous</a>
+          </li>
+          {% for p in range(1, pagination.total_pages + 1) %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('main.courses', q=filters.q, category=filters.category, level=filters.level, sort=filters.sort, page=p) }}">{{ p }}</a>
+            </li>
+          {% endfor %}
+          <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('main.courses', q=filters.q, category=filters.category, level=filters.level, sort=filters.sort, page=pagination.page + 1) }}">Next</a>
+          </li>
+        </ul>
+      </nav>
+    {% endif %}
   {% else %}
     <div class="edu-card p-5 text-center">
       <i class="bi bi-search fs-1 text-muted"></i>
