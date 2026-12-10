@@ -15,7 +15,7 @@
     {% for enr in enrollments %}
       <div class="col-md-6 col-xl-4">
         <div class="edu-card h-100 d-flex flex-column overflow-hidden">
-          <img src="{{ url_for('static', filename=enr.thumbnail_path) }}" alt="{{ enr.title }}" class="course-thumb">
+          <img src="{{ url_for('static', filename=enr.thumbnail_path) }}" alt="{{ enr.title }}" class="course-thumb" loading="lazy">
           <div class="p-4 d-flex flex-column flex-grow-1">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="badge badge-purple">{{ enr.category_name }}</span>
