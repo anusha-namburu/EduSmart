@@ -111,3 +111,12 @@ def test_catalog_pagination_and_filters(client):
     filtered = client.get("/courses?level=Advanced&sort=rating")
     assert filtered.status_code == 200
     assert "Machine Learning Systems" in filtered.get_data(as_text=True)
+
+def test_course_search_api_json(client):
+    resp = client.get("/api/courses/search?q=flask")
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["count"] >= 1
+    titles = [c["title"] for c in data["courses"]]
+    assert any("Flask" in t for t in titles)
+    assert all("Zero-Trust" not in t for t in titles)
