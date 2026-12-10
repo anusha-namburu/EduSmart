@@ -32,6 +32,13 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
             abort(403, description="Invalid or missing CSRF token.")
         load_current_user()
 
+    @app.after_request
+    def _apply_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
+
     @app.context_processor
     def _inject_globals():
         unread = 0
